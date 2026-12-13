@@ -276,6 +276,47 @@
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+    /* ── TOOLBAR CONTROLS ── */
+    .payload-tools {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .payload-filter {
+      padding: 5px 10px;
+      background: var(--bg-primary);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--text-secondary);
+      font-size: 12px;
+      outline: none;
+      width: 180px;
+    }
+    .payload-filter:focus { border-color: var(--accent); }
+    .encode-select {
+      padding: 5px 8px;
+      background: var(--bg-primary);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--text-secondary);
+      font-size: 12px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    /* ── RESPONSIVE MOBILE ── */
+    @media (max-width: 768px) {
+      .topbar { flex-wrap: wrap; gap: 8px; padding: 10px 14px; }
+      .stats { order: 3; width: 100%; font-size: 11px; gap: 12px; }
+      .app { flex-direction: column; height: auto; min-height: calc(100vh - 70px); overflow: visible; }
+      .sidebar { width: 100%; min-width: 0; border-right: none; border-bottom: 1px solid var(--border); max-height: 240px; }
+      .main { min-width: 0; }
+      .main-header { flex-wrap: wrap; gap: 8px; padding: 12px 14px; }
+      .payload-list { padding: 12px 14px; overflow-y: visible; }
+      .payload-filter { width: 100%; }
+    }
   </style>
 </head>
 <body>
@@ -308,7 +349,14 @@
     <div class="main">
       <div class="main-header">
         <h2 id="panel-title">Select a category</h2>
-        <div class="header-right">
+        <div class="header-right payload-tools">
+          <input type="text" class="payload-filter" id="payload-filter" placeholder="Filter payloads…" autocomplete="off">
+          <select class="encode-select" id="encode-mode" title="Payload encoding">
+            <option value="raw">Raw</option>
+            <option value="url">URL Encode</option>
+            <option value="base64">Base64</option>
+            <option value="html">HTML Entity</option>
+          </select>
           <span class="payload-count" id="panel-count"></span>
           <button class="btn-copy-all" id="btn-copy-all" disabled>Copy All</button>
         </div>
@@ -317,7 +365,7 @@
         <div class="empty-state">
           <div class="icon">🎯</div>
           <p>Select a vulnerability category from the left</p>
-          <small>26 categories · 812 payloads · 100% offline</small>
+          <small id="empty-stats">Loading payloads…</small>
         </div>
       </div>
       <footer>⚠️ For authorised penetration testing and bug bounty research only. Use responsibly and legally.</footer>
@@ -329,6 +377,13 @@
     let payloads = {};
     let currentCat = null;
 
+    function encodePayload(str, mode) {
+      if (mode === 'url') return encodeURIComponent(str);
+      if (mode === 'base64') return btoa(unescape(encodeURIComponent(str)));
+      if (mode === 'html') return str.replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+      return str;
+    }
+
     fetch('payloads.json')
       .then(r => r.json())
       .then(data => {
@@ -337,6 +392,8 @@
         const total = cats.reduce((s, c) => s + data[c].length, 0);
         document.getElementById('stat-cats').textContent = cats.length;
         document.getElementById('stat-total').textContent = total.toLocaleString();
+        const emptyStats = document.getElementById('empty-stats');
+        if (emptyStats) emptyStats.textContent = `${cats.length} categories · ${total.toLocaleString()} payloads · 100% offline`;
         renderCats();
       })
       .catch(() => {
@@ -366,14 +423,32 @@
     function selectCat(cat) {
       currentCat = cat;
       renderCats(document.getElementById('search').value);
+      renderPayloads();
+    }
 
-      document.getElementById('panel-title').textContent = cat;
-      document.getElementById('panel-count').textContent = `${payloads[cat].length} payloads`;
-      document.getElementById('btn-copy-all').disabled = false;
+    function getVisiblePayloads() {
+      if (!currentCat) return [];
+      const q = (document.getElementById('payload-filter').value || '').trim().toLowerCase();
+      const mode = document.getElementById('encode-mode').value || 'raw';
+      const rawList = payloads[currentCat] || [];
+      const filtered = q ? rawList.filter(p => p.toLowerCase().includes(q)) : rawList;
+      return filtered.map(p => encodePayload(p, mode));
+    }
+
+    function renderPayloads() {
+      if (!currentCat) return;
+      const visible = getVisiblePayloads();
+      document.getElementById('panel-title').textContent = currentCat;
+      document.getElementById('panel-count').textContent = `${visible.length} payloads`;
+      document.getElementById('btn-copy-all').disabled = visible.length === 0;
 
       const list = document.getElementById('payload-list');
       list.innerHTML = '';
-      (payloads[cat] || []).forEach(p => {
+      if (!visible.length) {
+        list.innerHTML = '<div class="empty-state"><p>No payloads match this filter</p></div>';
+        return;
+      }
+      visible.forEach(p => {
         const item = document.createElement('div');
         item.className = 'payload-item';
 
@@ -402,7 +477,7 @@
 
     document.getElementById('btn-copy-all').addEventListener('click', () => {
       if (!currentCat) return;
-      const text = (payloads[currentCat] || []).join('\n');
+      const text = getVisiblePayloads().join('\n');
       navigator.clipboard.writeText(text).then(() => {
         const btn = document.getElementById('btn-copy-all');
         btn.textContent = '✓ Copied All!';
@@ -413,6 +488,8 @@
     document.getElementById('search').addEventListener('input', e => {
       renderCats(e.target.value);
     });
+    document.getElementById('payload-filter').addEventListener('input', renderPayloads);
+    document.getElementById('encode-mode').addEventListener('change', renderPayloads);
   </script>
 </body>
 </html>
