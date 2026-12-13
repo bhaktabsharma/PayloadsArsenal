@@ -8,8 +8,6 @@ A fast, offline, browser-based payload reference tool for web application securi
 
 > **https://bhaktabsharma.github.io/PayloadsArsenal/**
 
-*(Replace with your actual GitHub Pages URL after deployment)*
-
 ---
 
 ## 📸 Preview
