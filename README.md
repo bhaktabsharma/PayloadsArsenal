@@ -106,7 +106,7 @@ Repo → Settings → Pages → Source: Deploy from branch → Branch: main / ro
 Your site will be live in ~60 seconds at:
 
 ```
-https://YOUR-USERNAME.github.io/REPO-NAME/
+https://bhaktabsharma.github.io/PayloadsArsenal/
 ```
 
 ---
@@ -117,8 +117,8 @@ No build tools or server required for local use:
 
 **Option 1 — Python (recommended)**
 ```bash
-git clone https://github.com/YOUR-USERNAME/payload-arsenal.git
-cd payload-arsenal
+git clone https://github.com/bhaktabsharma/PayloadsArsenal.git
+cd PayloadsArsenal
 python3 -m http.server 8080
 # Open http://localhost:8080
 ```
