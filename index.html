@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
   <title>Bug Bounty Payload Arsenal</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -397,8 +398,22 @@
         renderCats();
       })
       .catch(() => {
-        document.getElementById('payload-list').innerHTML =
-          '<div class="empty-state"><div class="icon">❌</div><p>Failed to load payloads.json</p><small>Make sure payloads.json is in the same folder as index.html</small></div>';
+        const msg = window.location.protocol === 'file:'
+          ? 'Opening via file:// blocks fetch(). Run a local server: python3 -m http.server 8080'
+          : 'Make sure payloads.json is in the same folder as index.html';
+        const container = document.getElementById('payload-list');
+        container.textContent = '';
+        const box = document.createElement('div');
+        box.className = 'empty-state';
+        const icon = document.createElement('div');
+        icon.className = 'icon';
+        icon.textContent = '❌';
+        const p = document.createElement('p');
+        p.textContent = 'Failed to load payloads.json';
+        const small = document.createElement('small');
+        small.textContent = msg;
+        box.append(icon, p, small);
+        container.appendChild(box);
       });
 
     function renderCats(filter = '') {
@@ -414,7 +429,12 @@
       filtered.forEach(cat => {
         const btn = document.createElement('button');
         btn.className = 'cat-btn' + (cat === currentCat ? ' active' : '');
-        btn.innerHTML = `<span>${cat}</span><span class="badge">${payloads[cat].length}</span>`;
+        const label = document.createElement('span');
+        label.textContent = cat;
+        const badge = document.createElement('span');
+        badge.className = 'badge';
+        badge.textContent = String(payloads[cat].length);
+        btn.append(label, badge);
         btn.addEventListener('click', () => selectCat(cat));
         list.appendChild(btn);
       });
@@ -491,6 +511,5 @@
     document.getElementById('payload-filter').addEventListener('input', renderPayloads);
     document.getElementById('encode-mode').addEventListener('change', renderPayloads);
   </script>
-  <script defer src="arsenal-ai.js" data-tool="payloads"></script>
 </body>
 </html>

@@ -34,7 +34,7 @@ A fast, offline, browser-based payload reference tool for web application securi
 
 ## ✨ Features
 
-- **812 payloads** across **25 vulnerability categories**
+- **807 unique payloads** across **25 vulnerability categories**
 - Instant **search** to filter categories
 - **Copy** individual payloads with one click
 - **Copy All** to grab every payload in a category at once
@@ -171,33 +171,6 @@ All payloads live in a single file: **`payloads.json`**
 
 ---
 
-## 🦊 Firefox Extension Version
-
-This tool also exists as a Firefox sidebar/popup extension.
-
-### Files needed
-
-```
-payload-arsenal-extension/
-├── manifest.json
-├── sidebar.html
-├── sidebar.js
-├── styles.css
-├── payloads.json
-└── icon.png
-```
-
-### Load in Firefox
-
-```
-1. Go to about:debugging#/runtime/this-firefox
-2. Click "Load Temporary Add-on"
-3. Select manifest.json from the extension folder
-4. Click the extension icon in the toolbar
-```
-
----
-
 ## 🖥️ Use as a Side Panel During Testing
 
 **Firefox / Chrome:**
@@ -242,6 +215,16 @@ Always follow:
 - Local laws and regulations
 
 ---
+
+### ☕ Support This Project
+
+If you find this project useful, consider supporting its development. Support is optional and helps maintain the project and create more free open-source cybersecurity and developer tools.
+
+[![Buy Me a Coffee](https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png)](https://www.buymeacoffee.com/bhaktabsharma)
+
+[Buy me a coffee](https://www.buymeacoffee.com/bhaktabsharma)
+
+[![GitHub Sponsors](https://img.shields.io/badge/Sponsor-GitHub%20Sponsors-EA4AAA?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/bhaktabsharma)
 
 ## 📜 License
 
